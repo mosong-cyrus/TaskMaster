@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>TaskMaster - JARVIS (Shared)</title>
+  <style>
+    /* ---------- Modern, Custom, Sleek UI ---------- */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --accent: #3b82f6;
+      --accent-2: #10b981;
+      --danger: #ef4444;
+      --muted: #334155;
+      --text: #f1f5f9;
+      --glass: rgba(255,255,255,0.05);
+      --transition: all 0.3s ease;
+      --shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-y: auto;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: var(--text);
+    }
+    body {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 32px 16px;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      border-radius: 16px;
+      padding: 24px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(59,130,246,0.2);
+    }
+
+    header {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--muted);
+      position: relative;
+    }
+    #clock {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--accent);
+      text-shadow: 0 0 8px rgba(59,130,246,0.5);
+      padding: 8px 16px;
+      border-radius: 8px;
+      background: var(--glass);
+      border: 1px solid rgba(59,130,246,0.2);
+    }
+    h1 {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.5px;
+    }
+    .top-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .more-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-size: 24px;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 8px;
+      transition: var(--transition);
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .more-btn:hover { background: rgba(59,130,246,0.1); }
+    .user-menu {
+      display: none;
+      position: absolute;
+      top: 40px;
+      right: 8px;
+      background: var(--panel);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 12px;
+      min-width: 200px;
+      z-index: 1000;
+      box-shadow: var(--shadow);
+    }
+    .user-menu.open { display: block; }
+    .user-info {
+      font-size: 14px;
+      color: #bfdbfe;
+      margin-bottom: 12px;
+      word-break: break-all;
+    }
+    .logout-btn, .alarm-sound-btn {
+      background: var(--danger);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition);
+      width: 100%;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .alarm-sound-btn { background: var(--accent-2); }
+    .logout-btn:hover { background: #dc2626; }
+    .alarm-sound-btn:hover { background: #059669; }
+
+    /* Input Area */
+    .task-input {
+      display: flex;
+      gap: 8px;
+      flex: 1;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    input[type="text"], input[type="email"], input[type="password"], select, input[type="file"] {
+      background: var(--muted);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: var(--transition);
+      width: 100%;
+      max-width: 280px;
+    }
+    select { cursor: pointer; }
+    button.add-btn {
+      background: var(--accent);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+    button.add-btn:hover { background: #2563eb; }
+    button.add-btn:disabled { background: #6b7280; cursor: not-allowed; }
+
+    /* Button Area */
+    .button-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .small-btn {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+    .small-btn:hover { opacity: 0.9; }
+    .clear-btn { background: var(--danger); color: #fff; }
+    .analytics-btn { background: var(--accent-2); color: #fff; }
+
+    /* Layout */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 24px;
+      margin-top: 24px;
+    }
+    .left-panel, .right-panel {
+      border-radius: 12px;
+      padding: 16px;
+      background: var(--glass);
+      border: 1px solid rgba(59,130,246,0.1);
+    }
+    .left-panel {
+      overflow-y: auto;
+      max-height: calc(100vh - 240px);
+    }
+    #taskList { min-height: 100px; }
+
+    /* Tasks */
+    .task {
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: linear-gradient(180deg, rgba(30,41,59,0.8), rgba(17,24,39,0.8));
+      border: 1px solid rgba(59,130,246,0.1);
+      transition: var(--transition);
+    }
+    .task:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+    .task-info {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .task-left { display: flex; gap: 12px; align-items: center; }
+    .task-name { font-weight: 600; font-size: 16px; color: var(--text); }
+    .task-meta { font-size: 13px; color: #94a3b8; }
+    .task-right { text-align: right; font-size: 14px; color: #bfdbfe; }
+
+    .task-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+    }
+    .task-actions button {
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: var(--transition);
+      flex: 1;
+      min-width: 80px;
+      text-align: center;
+    }
+    .task-actions button:hover { background: rgba(59,130,246,0.1); }
+    .task-actions button.danger { border-color: var(--danger); color: var(--danger); }
+    .task-actions button.danger:hover { background: rgba(239,68,68,0.1); }
+    .task-actions button:disabled { background: #6b7280; cursor: not-allowed; border-color: #6b7280; color: #9ca3af; }
+
+    /* Progress */
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .progress-bar {
+      background: #1e293b;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      flex: 1;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #60a5fa);
+      transition: width 0.3s ease;
+    }
+
+    /* Right Panel */
+    .right-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .stat { font-size: 14px; color: #bfdbfe; }
+    .deleted-list {
+      max-height: 200px;
+      overflow: auto;
+      border-radius: 8px;
+      padding: 8px;
+      background: var(--glass);
+      border: 1px solid rgba(255,255,255,0.03);
+    }
+    .deleted-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      color: #bfdbfe;
+      font-size: 13px;
+    }
+
+    /* Modals */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      padding: 16px;
+      transition: opacity 0.3s ease;
+    }
+    .modal.open { display: flex; opacity: 1; }
+    .modal-card {
+      background: var(--panel);
+      padding: 24px;
+      border-radius: 16px;
+      border: 1px solid var(--accent);
+      width: 100%;
+      max-width: 480px;
+      color: var(--text);
+      text-align: center;
+      transform: scale(1);
+      transition: transform 0.3s ease;
+      box-shadow: var(--shadow);
+    }
+    .modal.open .modal-card { transform: scale(1.02); }
+    .modal-card h3 { margin: 0 0 12px 0; color: var(--accent); font-size: 20px; }
+    .modal-actions { margin-top: 16px; display: flex; gap: 12px; justify-content: center; }
+    .btn-yes, .login-btn, .preview-btn {
+      background: var(--accent-2);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-yes:hover, .login-btn:hover, .preview-btn:hover { background: #059669; }
+    .btn-no {
+      background: var(--danger);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-no:hover { background: #dc2626; }
+
+    /* Custom Duration Input */
+    .custom-input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: var(--muted);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    /* Login Modal */
+    #loginModal .modal-card { max-width: 360px; }
+    .login-form { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+    .login-error { color: #f87171; margin-top: 8px; font-size: 13px; display: none; }
+
+    /* Alarm Sound Modal */
+    #alarmSoundModal .modal-card { max-width: 400px; }
+    .alarm-sound-form { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+    .alarm-sound-error { color: #f87171; margin-top: 8px; font-size: 13px; display: none; }
+
+    /* Analytics Modal */
+    #analyticsModal .modal-card { max-width: 640px; text-align: left; }
+    #taskAnalyticsList { max-height: 320px; overflow: auto; margin-top: 16px; }
+    #taskAnalyticsList div { padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+
+    /* Responsive Adjustments */
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: 1fr; }
+      .right-panel { order: 2; }
+      .left-panel { order: 1; max-height: calc(100vh - 280px); }
+      .task-actions button { padding: 8px; min-width: 70px; }
+      .container { padding: 16px; }
+    }
+    @media (max-width: 480px) {
+      #clock { font-size: 20px; padding: 6px 12px; }
+      h1 { font-size: 24px; }
+      .task-name { font-size: 14px; }
+      .task-meta { font-size: 12px; }
+      .task-right { font-size: 12px; }
+      .task-actions button { font-size: 12px; padding: 8px; min-width: 60px; }
+      .small-btn { padding: 8px 12px; flex: 1; }
+      input[type="text"], input[type="email"], input[type="password"], select, input[type="file"] {
+        max-width: none;
+        width: 100%;
+      }
+      .task-input {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+      .button-group {
+        flex-direction: row;
+        justify-content: space-between;
+      }
+      .button-group.secondary {
+        margin-top: 12px;
+      }
+      body { padding: 24px 12px; }
+      .left-panel { max-height: calc(100vh - 360px); }
+      .more-btn { font-size: 20px; padding: 6px; }
+      .user-menu { min-width: 160px; right: 4px; top: 36px; }
+    }
+    @media (max-width: 360px) {
+      #clock { font-size: 18px; padding: 6px 10px; }
+      h1 { font-size: 20px; }
+      .task-input { gap: 10px; }
+      input[type="text"], input[type="email"], input[type="password"], select, input[type="file"] { font-size: 13px; }
+      .small-btn { font-size: 12px; padding: 8px; }
+      .task-actions button { min-width: 55px; font-size: 11px; }
+      .left-panel { max-height: calc(100vh - 380px); }
+      .more-btn { font-size: 18px; padding: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" role="application" aria-label="TaskMaster JARVIS" id="mainContainer" style="display:none">
+    <header>
+      <div id="clock" aria-live="polite">00:00:00 AM</div>
+      <h1>TaskMaster - JARVIS</h1>
+      <button class="more-btn" onclick="toggleUserMenu()" aria-label="More options">⋮</button>
+      <div class="user-menu" id="userMenu">
+        <div class="user-info" id="userEmail">Guest</div>
+        <button class="alarm-sound-btn" onclick="openAlarmSoundModal()">Set Alarm Sound</button>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+      </div>
+      <div class="top-row">
+        <div class="task-input">
+          <input id="taskName" type="text" placeholder="Enter task..." aria-label="task name" aria-describedby="taskNameDesc" />
+          <span id="taskNameDesc" style="display:none">Enter the name of the task to be added</span>
+          <select id="taskTimeSelect" aria-label="task duration" aria-describedby="taskTimeDesc" onchange="onTimeSelectChange(this.value)">
+            <option value="">-- Duration --</option>
+            <option value="+15m">+15m</option>
+            <option value="+30m">+30m</option>
+            <option value="+45m">+45m</option>
+            <option value="+1h">+1h</option>
+            <option value="+2h">+2h</option>
+            <option value="+1w">+1w</option>
+            <option value="__custom__">Custom...</option>
+          </select>
+          <span id="taskTimeDesc" style="display:none">Select or enter a custom duration for the task</span>
+          <select id="taskCategory" aria-label="category" aria-describedby="taskCategoryDesc">
+            <option>General</option>
+            <option>Work</option>
+            <option>Study</option>
+            <option>Personal</option>
+            <option>Coding</option>
+            <option>Plot Testing</option>
+            <option>Resting</option>
+          </select>
+          <span id="taskCategoryDesc" style="display:none">Select the category for the task</span>
+          <div class="button-group">
+            <button class="add-btn" onclick="addTask()">Add</button>
+            <button class="small-btn" onclick="clearInput()">Clear</button>
+          </div>
+          <div class="button-group secondary">
+            <button class="small-btn clear-btn" onclick="confirmAction('clearCompleted')">Clear Completed</button>
+            <button class="small-btn analytics-btn" onclick="showAnalytics()">Show Analytics</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="grid" aria-live="polite">
+      <section class="left-panel" id="leftPanel">
+        <div id="taskList" aria-label="task list"></div>
+        <div style="margin-top:16px">
+          <div class="progress-row">
+            <div id="progressText">Task Completion: 0%</div>
+            <div id="pointsText" style="color:#bfdbfe">Points: 0</div>
+          </div>
+          <div style="height:10px; margin-top:8px" class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+        </div>
+      </section>
+
+      <aside class="right-panel" id="rightPanel">
+        <div>
+          <h3>Analytics</h3>
+          <div class="stat" id="statTotal">Total tasks: 0</div>
+          <div class="stat" id="statCompleted">Completed: 0</div>
+          <div class="stat" id="statPending">Pending: 0</div>
+          <div class="stat" id="statAvgEff">Avg Efficiency: 0%</div>
+        </div>
+        <div>
+          <h3>Deleted / Trash</h3>
+          <div class="deleted-list" id="deletedList"></div>
+          <div style="margin-top:12px; display:flex; gap:8px; justify-content:space-between">
+            <button class="small-btn" onclick="openDeletedRestore()">Restore Deleted</button>
+            <button class="small-btn" onclick="confirmAction('emptyTrash')">Empty Trash</button>
+          </div>
+        </div>
+        <div style="margin-top:auto">
+          <h3>Helpers</h3>
+          <div class="stat">Time format examples: <code>+0.5h</code> (30m), <code>+30m</code>, <code>+1w</code></div>
+        </div>
+      </aside>
+    </main>
+    <footer style="text-align:center; font-size:13px; margin-top:24px; color:#94a3b8;">Developed by Mosongcyrus</footer>
+  </div>
+
+  <!-- Login Modal -->
+  <div class="modal" id="loginModal" aria-hidden="true" role="dialog" aria-modal="true" tabindex="-1">
+    <div class="modal-card" role="document">
+      <h3>Login to TaskMaster</h3>
+      <p style="margin-top:8px; color:#bfdbfe">Enter your email and password to access your tasks.</p>
+      <div class="login-form">
+        <input id="loginEmail" type="email" placeholder="Email" aria-label="email" aria-describedby="loginEmailDesc" />
+        <span id="loginEmailDesc" style="display:none">Enter your email address</span>
+        <input id="loginPassword" type="password" placeholder="Password" aria-label="password" aria-describedby="loginPasswordDesc" />
+        <span id="loginPasswordDesc" style="display:none">Enter your password</span>
+        <button class="login-btn" onclick="login()">Login</button>
+      </div>
+      <p id="loginError" class="login-error"></p>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal" id="confirmModal" aria-hidden="true" role="dialog" aria-modal="true" tabindex="-1">
+    <div class="modal-card" role="document">
+      <h3 id="confirmTitle">Are you sure?</h3>
+      <p id="confirmBody" style="margin-top:8px; color:#bfdbfe">Confirm the action to proceed.</p>
+      <div class="modal-actions">
+        <button class="btn-yes" onclick="proceedAction()">Yes</button>
+        <button class="btn-no" onclick="closeModal()">No</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Duration Modal -->
+  <div class="modal" id="customModal" aria-hidden="true" role="dialog" aria-modal="true" tabindex="-1">
+    <div class="modal-card" role="document" style="max-width:360px;">
+      <h3>Custom Duration</h3>
+      <p style="margin-top:8px; color:#bfdbfe">Enter duration like <code>+0.5h</code>, <code>+30m</code>, <code>+1w</code></p>
+      <input id="customDurationInput" class="custom-input" placeholder="+0.5h or +30m" aria-label="custom duration" aria-describedby="customDurationDesc" />
+      <span id="customDurationDesc" style="display:none">Enter a custom duration in formats like +0.5h or +30m</span>
+      <div class="modal-actions" style="margin-top:12px;">
+        <button class="btn-yes" onclick="confirmCustomDuration()">Set</button>
+        <button class="btn-no" onclick="closeCustomModal()">Cancel</button>
+      </div>
+      <p id="customError" style="color:#f87171; margin-top:8px; display:none; font-size:13px"></p>
+    </div>
+  </div>
+
+  <!-- Deleted Restore Modal -->
+  <div class="modal" id="restoreModal" aria-hidden="true" role="dialog" aria-modal="true" tabindex="-1">
+    <div class="modal-card" role="document" style="max-width:560px">
+      <h3>Restore Deleted Task</h3>
+      <div id="restoreList" style="margin-top:16px; max-height:280px; overflow:auto; text-align:left"></div>
+      <div class="modal-actions" style="margin-top:12px;">
+        <button class="btn-no" onclick="closeRestoreModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analytics Modal -->
+  <div class="modal" id="analyticsModal" aria-hidden="true" role="dialog" aria-modal="true" tabindex="-1">
+    <div class="modal-card" role="document">
+      <h3>Task Analytics</h3>
+      <div id="taskAnalyticsList"></div>
+      <div class="modal-actions" style="margin-top:12px;">
+        <button class="btn-no" onclick="closeAnalyticsModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alarm Modal -->
+  <div class="modal" id="alarmModal" aria-hidden="true" role="dialog" aria-modal="true" tabindex="-1">
+    <div class="modal-card" role="document">
+      <h3 id="alarmTitle">Task Completed!</h3>
+      <p id="alarmBody" style="margin-top:8px; color:#bfdbfe">Your task is over.</p>
+      <div class="modal-actions">
+        <button class="btn-yes" onclick="stopAlarm()">Stop Alarm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alarm Sound Modal -->
+  <div class="modal" id="alarmSoundModal" aria-hidden="true" role="dialog" aria-modal="true" tabindex="-1">
+    <div class="modal-card" role="document">
+      <h3>Set Alarm Sound</h3>
+      <p style="margin-top:8px; color:#bfdbfe">Select a ringtone or upload an MP3 file for task completion alerts.</p>
+      <div class="alarm-sound-form">
+        <select id="alarmSoundSelect" aria-label="alarm sound" aria-describedby="alarmSoundDesc">
+          <option value="">-- Select Ringtone --</option>
+          <option value="chime">Chime</option>
+          <option value="bell">Bell</option>
+          <option value="alert">Alert</option>
+        </select>
+        <span id="alarmSoundDesc" style="display:none">Select a predefined ringtone or upload a custom MP3</span>
+        <input id="alarmSoundUpload" type="file" accept=".mp3" aria-label="upload custom alarm sound" />
+        <button class="preview-btn" onclick="previewAlarmSound()">Preview</button>
+        <div class="modal-actions">
+          <button class="btn-yes" onclick="saveAlarmSound()">Save</button>
+          <button class="btn-no" onclick="closeAlarmSoundModal()">Cancel</button>
+        </div>
+      </div>
+      <p id="alarmSoundError" class="alarm-sound-error"></p>
+    </div>
+  </div>
+
+  <script>
+    /* ---------- Data & Storage ---------- */
+    let tasks = [];
+    let deletedTasks = [];
+    let points = 0;
+    let pendingAction = null;
+    let pendingArgs = null;
+    let globalTick = null;
+    let isProcessing = false;
+    let currentUser = null;
+    let alarmAudio = null;
+    let alarmInterval = null;
+    let alarmTimeout = null;
+    const AUTH_KEY = 'tm_auth';
+    const ringtones = {
+      chime: '/ringtones/chime.mp3', // Placeholder: replace with actual URL or base64
+      bell: '/ringtones/bell.mp3',   // Placeholder: replace with actual URL or base64
+      alert: '/ringtones/alert.mp3'  // Placeholder: replace with actual URL or base64
+    };
+
+    /* ---------- Authentication ---------- */
+    function getStorageKey(){
+      return currentUser ? `tm_shared_tasks_${currentUser.email.replace(/[^a-zA-Z0-9]/g, '_')}` : 'tm_shared_tasks';
+    }
+
+    function getAlarmStorageKey(){
+      return currentUser ? `tm_alarm_sound_${currentUser.email.replace(/[^a-zA-Z0-9]/g, '_')}` : 'tm_alarm_sound';
+    }
+
+    function saveAuth(){
+      if(currentUser){
+        try {
+          localStorage.setItem(AUTH_KEY, JSON.stringify(currentUser));
+        } catch(e) { console.warn('Auth save failed', e); }
+      }
+    }
+
+    function loadAuth(){
+      const authData = localStorage.getItem(AUTH_KEY);
+      if(authData){
+        try {
+          currentUser = JSON.parse(authData);
+          document.getElementById('userEmail').textContent = currentUser.email;
+          document.getElementById('mainContainer').style.display = 'block';
+          document.getElementById('loginModal').classList.remove('open');
+          document.getElementById('loginModal').setAttribute('aria-hidden', 'true');
+          loadState();
+          loadAlarmSound();
+          initApp();
+        } catch(e) {
+          console.warn('Auth load failed', e);
+          showLoginModal();
+        }
+      } else {
+        showLoginModal();
+      }
+    }
+
+    function login(){
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value.trim();
+      const errorEl = document.getElementById('loginError');
+
+      if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+        errorEl.textContent = 'Please enter a valid email';
+        errorEl.style.display = 'block';
+        return;
+      }
+      if(!password || password.length < 6){
+        errorEl.textContent = 'Password must be at least 6 characters';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      currentUser = { email, password };
+      saveAuth();
+      document.getElementById('userEmail').textContent = email;
+      document.getElementById('mainContainer').style.display = 'block';
+      document.getElementById('loginModal').classList.remove('open');
+      document.getElementById('loginModal').setAttribute('aria-hidden', 'true');
+      loadState();
+      loadAlarmSound();
+      initApp();
+    }
+
+    function logout(){
+      confirmAction('logout');
+    }
+
+    function toggleUserMenu(){
+      const menu = document.getElementById('userMenu');
+      menu.classList.toggle('open');
+    }
+
+    function showLoginModal(){
+      document.getElementById('mainContainer').style.display = 'none';
+      document.getElementById('loginModal').classList.add('open');
+      document.getElementById('loginModal').setAttribute('aria-hidden', 'false');
+      document.getElementById('loginEmail').value = 'mosongcyrus@gmail.com'; // Pre-fill for demo
+      document.getElementById('loginEmail').focus();
+    }
+
+    /* ---------- Alarm Sound Management ---------- */
+    function openAlarmSoundModal(){
+      document.getElementById('alarmSoundSelect').value = '';
+      document.getElementById('alarmSoundUpload').value = '';
+      document.getElementById('alarmSoundError').style.display = 'none';
+      openModal('alarmSoundModal');
+    }
+
+    function closeAlarmSoundModal(){
+      stopAlarm();
+      closeModalById('alarmSoundModal');
+    }
+
+    function previewAlarmSound(){
+      const select = document.getElementById('alarmSoundSelect').value;
+      const upload = document.getElementById('alarmSoundUpload').files[0];
+      let src = ringtones.chime; // Default
+
+      if(upload){
+        if(!upload.name.toLowerCase().endsWith('.mp3')){
+          showAlarmSoundError('Please upload an MP3 file');
+          return;
+        }
+        if(upload.size > 5 * 1024 * 1024){
+          showAlarmSoundError('File size must be less than 5MB');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function(e){
+          playSound(e.target.result);
+        };
+        reader.onerror = function(){
+          showAlarmSoundError('Failed to read uploaded file');
+        };
+        reader.readAsDataURL(upload);
+      } else if(select && ringtones[select]){
+        src = ringtones[select];
+        playSound(src);
+      } else {
+        showAlarmSoundError('Please select a ringtone or upload an MP3 file');
+      }
+    }
+
+    function saveAlarmSound(){
+      const select = document.getElementById('alarmSoundSelect').value;
+      const upload = document.getElementById('alarmSoundUpload').files[0];
+
+      if(!select && !upload){
+        showAlarmSoundError('Please select a ringtone or upload an MP3 file');
+        return;
+      }
+
+      if(upload){
+        if(!upload.name.toLowerCase().endsWith('.mp3')){
+          showAlarmSoundError('Please upload an MP3 file');
+          return;
+        }
+        if(upload.size > 5 * 1024 * 1024){
+          showAlarmSoundError('File size must be less than 5MB');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function(e){
+          try {
+            localStorage.setItem(getAlarmStorageKey(), JSON.stringify({
+              type: 'custom',
+              data: e.target.result
+            }));
+            closeAlarmSoundModal();
+          } catch(e) {
+            showAlarmSoundError('Failed to save uploaded file (storage limit?)');
+          }
+        };
+        reader.onerror = function(){
+          showAlarmSoundError('Failed to read uploaded file');
+        };
+        reader.readAsDataURL(upload);
+      } else if(ringtones[select]){
+        try {
+          localStorage.setItem(getAlarmStorageKey(), JSON.stringify({
+            type: 'predefined',
+            name: select
+          }));
+          closeAlarmSoundModal();
+        } catch(e) {
+          showAlarmSoundError('Failed to save ringtone selection');
+        }
+      } else {
+        showAlarmSoundError('Invalid ringtone selection');
+      }
+    }
+
+    function loadAlarmSound(){
+      const alarmData = localStorage.getItem(getAlarmStorageKey());
+      if(alarmData){
+        try {
+          return JSON.parse(alarmData);
+        } catch(e) {
+          console.warn('Failed to load alarm sound', e);
+        }
+      }
+      return { type: 'predefined', name: 'chime' }; // Default
+    }
+
+    function showAlarmSoundError(msg){
+      const el = document.getElementById('alarmSoundError');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
+    function playSound(src){
+      stopAlarm();
+      alarmAudio = new Audio(src);
+      alarmAudio.play().catch(e => console.warn('Audio play failed', e));
+    }
+
+    /* ---------- Helpers ---------- */
+    function nowMs(){ return Date.now(); }
+
+    function parseDuration(input){
+      if(!input) return 0;
+      const s = input.trim().toLowerCase();
+      const cleaned = s.replace(/^\+/, '');
+      const num = parseFloat(cleaned);
+      if(isNaN(num) || num <= 0) return 0;
+      if(cleaned.includes('w')) return Math.round(num * 7 * 24 * 3600);
+      if(cleaned.includes('h')) return Math.round(num * 3600);
+      if(cleaned.includes('m')) return Math.round(num * 60);
+      return Math.round(num * 3600);
+    }
+
+    function formatTime(secs){
+      if(!secs || secs < 0) secs = 0;
+      const h = Math.floor(secs/3600), m = Math.floor((secs%3600)/60), s = secs%60;
+      if(h > 0) return `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+      return `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+    }
+
+    function formatClockTime(){
+      const now = new Date();
+      const hours = now.getHours() % 12 || 12;
+      const minutes = now.getMinutes().toString().padStart(2, '0');
+      const seconds = now.getSeconds().toString().padStart(2, '0');
+      const ampm = now.getHours() >= 12 ? 'PM' : 'AM';
+      return `${hours}:${minutes}:${seconds} ${ampm}`;
+    }
+
+    function updateClock(){
+      document.getElementById('clock').textContent = formatClockTime();
+    }
+
+    function getElapsed(task) {
+      let el = task.elapsed || 0;
+      if (task.status === 'running' && task.runningSince) {
+        el += Math.floor((nowMs() - task.runningSince.getTime()) / 1000);
+      }
+      return el;
+    }
+
+    function saveState(){
+      if(!currentUser) return;
+      try {
+        const taskData = tasks.map(t => ({
+          ...t,
+          dueTime: t.dueTime ? t.dueTime.getTime() : null,
+          startTime: t.startTime ? t.startTime.getTime() : null,
+          finishTime: t.finishTime ? t.finishTime.getTime() : null,
+          runningSince: t.runningSince ? t.runningSince.getTime() : null,
+          pauseStart: t.pauseStart ? t.pauseStart : null
+        }));
+        localStorage.setItem(getStorageKey(), JSON.stringify({
+          tasks: taskData,
+          deletedTasks: deletedTasks.map(t => ({...t, dueTime: t.dueTime ? t.dueTime.getTime() : null, startTime: t.startTime ? t.startTime.getTime() : null, finishTime: t.finishTime ? t.finishTime.getTime() : null, runningSince: t.runningSince ? t.runningSince.getTime() : null, pauseStart: t.pauseStart ? t.pauseStart : null})),
+          points: points
+        }));
+      } catch(e) { console.warn('Save failed', e); }
+    }
+
+    function loadState(){
+      if(!currentUser) return;
+      const sharedData = localStorage.getItem(getStorageKey());
+      if(sharedData){
+        try {
+          const { tasks: sTasks, deletedTasks: sDel, points: sPoints } = JSON.parse(sharedData);
+          tasks = sTasks.map(p => ({
+            id: p.id,
+            name: p.name,
+            category: p.category,
+            duration: p.duration || 0,
+            dueTime: p.dueTime ? new Date(p.dueTime) : null,
+            startTime: p.startTime ? new Date(p.startTime) : null,
+            finishTime: p.finishTime ? new Date(p.finishTime) : null,
+            runningSince: p.runningSince ? new Date(p.runningSince) : null,
+            elapsed: p.elapsed || 0,
+            status: p.status || 'pending',
+            efficiency: p.efficiency || 0,
+            points: p.points || 0,
+            totalPaused: p.totalPaused || 0,
+            pauseStart: p.pauseStart ? p.pauseStart : null
+          }));
+          deletedTasks = sDel.map(p => ({
+            ...p,
+            dueTime: p.dueTime ? new Date(p.dueTime) : null,
+            startTime: p.startTime ? new Date(p.startTime) : null,
+            finishTime: p.finishTime ? new Date(p.finishTime) : null,
+            runningSince: p.runningSince ? new Date(p.runningSince) : null,
+            pauseStart: p.pauseStart ? p.pauseStart : null
+          }));
+          points = Number(sPoints) || 0;
+
+          const now = nowMs();
+          tasks.forEach(t => {
+            if (t.status === 'running' && t.runningSince) {
+              const offlineSecs = Math.floor((now - t.runningSince.getTime()) / 1000);
+              t.elapsed += offlineSecs;
+              t.runningSince = new Date(now);
+              if (t.elapsed >= t.duration) {
+                t.elapsed = t.duration;
+                t.status = 'completed';
+                t.efficiency = 100;
+                t.points = 0;
+                t.finishTime = new Date();
+                t.runningSince = null;
+                startAlarm(t.name);
+              }
+            }
+          });
+        } catch(e) {
+          console.warn('Load failed', e);
+          tasks = [];
+          deletedTasks = [];
+          points = 0;
+        }
+      }
+    }
+
+    /* ---------- Rendering ---------- */
+    function escapeHtml(text){
+      if(!text) return '';
+      return text.replace(/[&<>"']/g, (m)=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[m]));
+    }
+
+    function debounce(fn, wait) {
+      let timeout;
+      return function (...args) {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => fn(...args), wait);
+      };
+    }
+
+    const render = debounce(function(){
+      if(!currentUser) return;
+      const list = document.getElementById('taskList');
+      list.innerHTML = '';
+
+      tasks.forEach(task => {
+        const elapsed = getElapsed(task);
+        const efficiency = Math.min(100, Math.floor((elapsed / (task.duration || 1)) * 100));
+        const dueStr = task.dueTime ? task.dueTime.toLocaleString([], {hour:'2-digit', minute:'2-digit'}) : '--';
+        const isRunning = task.status === 'running';
+        const isPaused = task.status === 'paused';
+        const isCompleted = task.status === 'completed';
+        const isStopped = task.status === 'stopped';
+
+        const div = document.createElement('div');
+        div.className = 'task';
+        div.innerHTML = `
+          <div class="task-info">
+            <div class="task-left">
+              <input type="checkbox" ${isCompleted ? 'checked' : ''} aria-label="complete task ${task.name}" ${isCompleted ? 'disabled' : ''} onclick="confirmAction('completeTask', ${task.id})"/>
+              <div>
+                <div class="task-name">${escapeHtml(task.name)}</div>
+                <div class="task-meta">${escapeHtml(task.category)} • Duration: ${formatTime(task.duration)} • Paused: ${formatTime(task.totalPaused)}</div>
+              </div>
+            </div>
+            <div class="task-right">
+              <div style="font-weight:600">${formatTime(elapsed)}</div>
+              <div style="font-size:12px;color:#93c5fd">${efficiency}% • Due: ${dueStr}</div>
+            </div>
+          </div>
+          <div class="task-actions">
+            <button ${isRunning || isCompleted || isStopped ? 'disabled' : ''} onclick="confirmAction('startTask', ${task.id})">Start</button>
+            <button ${!isRunning || isCompleted ? 'disabled' : ''} onclick="confirmAction('pauseTask', ${task.id})">Pause</button>
+            <button ${!isPaused || isCompleted ? 'disabled' : ''} onclick="confirmAction('resumeTask', ${task.id})">Resume</button>
+            <button ${isCompleted || isStopped ? 'disabled' : ''} onclick="confirmAction('stopTask', ${task.id})">Stop</button>
+            <button ${isCompleted ? 'disabled' : ''} onclick="confirmAction('completeTask', ${task.id})">Complete</button>
+            <button class="danger" onclick="confirmAction('deleteTask', ${task.id})">Delete</button>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+
+      const total = tasks.length;
+      const completed = tasks.filter(t => t.status === 'completed').length;
+      const pending = total - completed;
+      const avgEff = total ? Math.floor(tasks.reduce((a, b) => a + (Math.min(100, Math.floor((getElapsed(b) / (b.duration || 1)) * 100)) || 0), 0) / total) : 0;
+
+      document.getElementById('statTotal').textContent = `Total tasks: ${total}`;
+      document.getElementById('statCompleted').textContent = `Completed: ${completed}`;
+      document.getElementById('statPending').textContent = `Pending: ${pending}`;
+      document.getElementById('statAvgEff').textContent = `Avg Efficiency: ${avgEff}%`;
+
+      const percent = total ? Math.floor((completed / total) * 100) : 0;
+      document.getElementById('progressText').textContent = `Task Completion: ${percent}%`;
+      document.getElementById('progressFill').style.width = percent + '%';
+      document.getElementById('pointsText').textContent = `Points: ${points}`;
+
+      const dlist = document.getElementById('deletedList');
+      dlist.innerHTML = '';
+      if(deletedTasks.length === 0){
+        dlist.innerHTML = '<div style="color:#93c5fd">No deleted tasks</div>';
+      } else {
+        deletedTasks.slice().reverse().forEach(d => {
+          const el = document.createElement('div');
+          el.className = 'deleted-item';
+          el.innerHTML = `<div>${escapeHtml(d.name)} <span style="color:#93c5fd">[${escapeHtml(d.category)}]</span></div>
+                          <div><button onclick="confirmAction('restoreDeleted', ${d.id})">Restore</button></div>`;
+          dlist.appendChild(el);
+        });
+      }
+
+      saveState();
+    }, 100);
+
+    /* ---------- Modal Management ---------- */
+    function openModal(id){
+      const m = document.getElementById(id);
+      if(m){
+        m.classList.add('open');
+        m.setAttribute('aria-hidden', 'false');
+        m.focus();
+      }
+    }
+
+    function closeModalById(id){
+      const m = document.getElementById(id);
+      if(m){
+        m.classList.remove('open');
+        m.setAttribute('aria-hidden', 'true');
+      }
+    }
+
+    function closeModal(){
+      pendingAction = null;
+      pendingArgs = null;
+      closeModalById('confirmModal');
+    }
+
+    function closeCustomModal(){
+      document.getElementById('taskTimeSelect').value = '';
+      closeModalById('customModal');
+    }
+
+    function closeRestoreModal(){
+      closeModalById('restoreModal');
+    }
+
+    function closeAnalyticsModal(){
+      closeModalById('analyticsModal');
+    }
+
+    function onTimeSelectChange(value){
+      if(value === '__custom__'){
+        document.getElementById('customDurationInput').value = '';
+        document.getElementById('customError').style.display = 'none';
+        openModal('customModal');
+      } else {
+        document.getElementById('taskTimeSelect').dataset.selected = value;
+      }
+    }
+
+    function confirmCustomDuration(){
+      const val = document.getElementById('customDurationInput').value.trim();
+      if(!val){
+        showCustomError('Please enter a duration (e.g. +0.5h or +30m)');
+        return;
+      }
+      const secs = parseDuration(val);
+      if(secs <= 0){
+        showCustomError('Invalid duration. Use positive values like +0.5h, +30m, +1w');
+        return;
+      }
+      const sel = document.getElementById('taskTimeSelect');
+      const prev = sel.querySelector('option[data-custom="1"]');
+      if(prev) prev.remove();
+      const opt = document.createElement('option');
+      opt.value = val;
+      opt.text = val;
+      opt.setAttribute('data-custom', '1');
+      sel.appendChild(opt);
+      sel.value = val;
+      sel.dataset.selected = val;
+      closeModalById('customModal');
+    }
+
+    function showCustomError(msg){
+      const el = document.getElementById('customError');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
+    /* ---------- Action Confirmation ---------- */
+    function confirmAction(action, id = null){
+      pendingAction = action;
+      pendingArgs = id;
+      const modal = document.getElementById('confirmModal');
+      const title = document.getElementById('confirmTitle');
+      const body = document.getElementById('confirmBody');
+
+      const friendly = {
+        startTask: 'start this task?',
+        pauseTask: 'pause this task?',
+        resumeTask: 'resume this task?',
+        stopTask: 'stop this task?',
+        completeTask: 'mark this task as complete?',
+        deleteTask: 'delete this task (move to trash)?',
+        clearCompleted: 'clear all completed tasks?',
+        emptyTrash: 'permanently empty trash? (deleted tasks will be lost)',
+        restoreDeleted: 'restore this deleted task?',
+        deleteFromTrash: 'delete this task permanently?',
+        logout: 'log out of your account?'
+      };
+
+      title.textContent = 'Are you sure?';
+      body.textContent = 'Do you want to ' + (friendly[action] || 'perform this action?');
+      openModal('confirmModal');
+    }
+
+    function proceedAction(){
+      if(!pendingAction || isProcessing) return;
+      isProcessing = true;
+      const action = pendingAction;
+      const id = pendingArgs;
+      pendingAction = null;
+      pendingArgs = null;
+      closeModalById('confirmModal');
+
+      switch(action){
+        case 'startTask': startTask(id); break;
+        case 'pauseTask': pauseTask(id); break;
+        case 'resumeTask': resumeTask(id); break;
+        case 'stopTask': stopTask(id); break;
+        case 'completeTask': completeTask(id); break;
+        case 'deleteTask': deleteTask(id); break;
+        case 'clearCompleted': clearCompleted(); break;
+        case 'emptyTrash': emptyTrash(); break;
+        case 'restoreDeleted': restoreDeleted(id); break;
+        case 'deleteFromTrash': deleteFromTrash(id); break;
+        case 'logout': performLogout(); break;
+        default: console.warn('Unknown action', action);
+      }
+      isProcessing = false;
+    }
+
+    function performLogout(){
+      localStorage.removeItem(AUTH_KEY);
+      localStorage.removeItem(getAlarmStorageKey());
+      currentUser = null;
+      tasks = [];
+      deletedTasks = [];
+      points = 0;
+      document.getElementById('userMenu').classList.remove('open');
+      showLoginModal();
+      render();
+    }
+
+    /* ---------- Task Actions ---------- */
+    function addTask(){
+      if(isProcessing || !currentUser) return;
+      isProcessing = true;
+      const addBtn = document.querySelector('.add-btn');
+      addBtn.disabled = true;
+
+      const name = document.getElementById('taskName').value.trim();
+      const sel = document.getElementById('taskTimeSelect');
+      const timeVal = sel.value || sel.dataset.selected || '';
+      const category = document.getElementById('taskCategory').value || 'General';
+
+      if(!name){
+        alert('Please enter a task name');
+        isProcessing = false;
+        addBtn.disabled = false;
+        return;
+      }
+      if(!timeVal){
+        alert('Please select a duration (or Custom...)');
+        isProcessing = false;
+        addBtn.disabled = false;
+        return;
+      }
+
+      const dur = parseDuration(timeVal);
+      if(dur <= 0){
+        alert('Invalid duration. Use formats like +0.5h or +30m');
+        isProcessing = false;
+        addBtn.disabled = false;
+        return;
+      }
+
+      const now = nowMs();
+      const newTask = {
+        id: Math.floor(now + Math.random() * 999),
+        name, category, duration: dur, dueTime: null,
+        startTime: null, finishTime: null,
+        runningSince: null,
+        elapsed: 0, status: 'pending', efficiency: 0, points: 0,
+        totalPaused: 0, pauseStart: null
+      };
+      tasks.push(newTask);
+      document.getElementById('taskName').value = '';
+      sel.value = '';
+      delete sel.dataset.selected;
+      render();
+      isProcessing = false;
+      addBtn.disabled = false;
+    }
+
+    function clearInput(){
+      document.getElementById('taskName').value = '';
+      const sel = document.getElementById('taskTimeSelect');
+      sel.value = '';
+      delete sel.dataset.selected;
+      document.getElementById('taskCategory').value = 'General';
+    }
+
+    function startTask(id){
+      const t = tasks.find(x => x.id === id);
+      if(!t || t.status === 'completed' || t.status === 'stopped') return;
+      if(!t.startTime) t.startTime = new Date();
+      t.status = 'running';
+      t.runningSince = new Date();
+      if(!t.dueTime) t.dueTime = new Date(nowMs() + (t.duration - t.elapsed) * 1000);
+      render();
+    }
+
+    function pauseTask(id){
+      const t = tasks.find(x => x.id === id);
+      if(!t || t.status !== 'running') return;
+      t.elapsed += Math.floor((nowMs() - t.runningSince.getTime()) / 1000);
+      t.runningSince = null;
+      t.status = 'paused';
+      t.pauseStart = nowMs();
+      render();
+    }
+
+    function resumeTask(id){
+      const t = tasks.find(x => x.id === id);
+      if(!t || t.status !== 'paused') return;
+      if(t.pauseStart){
+        const pauseMs = nowMs() - t.pauseStart;
+        const pauseSec = Math.floor(pauseMs / 1000);
+        t.totalPaused = (t.totalPaused || 0) + pauseSec;
+        t.duration = (t.duration || 0) + pauseSec;
+        if(t.dueTime) t.dueTime = new Date(t.dueTime.getTime() + pauseMs);
+        t.pauseStart = null;
+      }
+      t.status = 'running';
+      t.runningSince = new Date();
+      render();
+    }
+
+    function stopTask(id){
+      const t = tasks.find(x => x.id === id);
+      if(!t) return;
+      if (t.status === 'running') {
+        t.elapsed += Math.floor((nowMs() - t.runningSince.getTime()) / 1000);
+        t.runningSince = null;
+      }
+      t.status = 'stopped';
+      t.efficiency = Math.min(100, Math.floor(t.elapsed / (t.duration || 1) * 100));
+      render();
+    }
+
+    function completeTask(id){
+      const t = tasks.find(x => x.id === id);
+      if(!t) return;
+      if (t.status === 'running') {
+        t.elapsed += Math.floor((nowMs() - t.runningSince.getTime()) / 1000);
+        t.runningSince = null;
+      }
+      t.status = 'completed';
+      t.finishTime = new Date();
+      const saved = Math.max(0, (t.duration || 0) - t.elapsed);
+      const reward = Math.floor(saved / 60);
+      t.points = reward;
+      points += reward;
+      t.efficiency = Math.min(100, Math.floor(t.elapsed / (t.duration || 1) * 100));
+      startAlarm(t.name);
+      render();
+    }
+
+    function deleteTask(id){
+      const idx = tasks.findIndex(x => x.id === id);
+      if(idx === -1) return;
+      const t = tasks.splice(idx, 1)[0];
+      deletedTasks.push({...t, deletedAt: nowMs()});
+      render();
+    }
+
+    function clearCompleted(){
+      const toDelete = tasks.filter(t => t.status === 'completed');
+      toDelete.forEach(t => deletedTasks.push({...t, deletedAt: nowMs()}));
+      tasks = tasks.filter(t => t.status !== 'completed');
+      render();
+    }
+
+    function emptyTrash(){
+      deletedTasks = [];
+      render();
+    }
+
+    function restoreDeleted(id){
+      const idx = deletedTasks.findIndex(d => d.id === id);
+      if(idx === -1) return;
+      const item = deletedTasks[idx];
+      if((item.efficiency || 0) >= 100){
+        alert('Cannot restore — item has 100% efficiency (already complete).');
+        return;
+      }
+      tasks.push({...item, deletedAt: null});
+      deletedTasks.splice(idx, 1);
+      render();
+    }
+
+    function deleteFromTrash(id){
+      const idx = deletedTasks.findIndex(d => d.id === id);
+      if(idx === -1) return;
+      deletedTasks.splice(idx, 1);
+      render();
+    }
+
+    /* ---------- Alarm Functions ---------- */
+    function startAlarm(taskName) {
+      document.getElementById('alarmTitle').textContent = `Task "${taskName}" Completed!`;
+      document.getElementById('alarmBody').textContent = 'The time for your task has ended.';
+      openModal('alarmModal');
+
+      const alarmSound = loadAlarmSound();
+      let src = ringtones.chime; // Default
+      if(alarmSound.type === 'predefined' && ringtones[alarmSound.name]){
+        src = ringtones[alarmSound.name];
+      } else if(alarmSound.type === 'custom' && alarmSound.data){
+        src = alarmSound.data;
+      }
+
+      alarmAudio = new Audio(src);
+      alarmAudio.onended = function(){
+        if(alarmAudio){
+          alarmAudio.currentTime = 0;
+          alarmAudio.play().catch(e => console.warn('Alarm loop play failed', e));
+        }
+      };
+      alarmAudio.play().catch(e => console.warn('Alarm initial play failed', e));
+
+      alarmInterval = setInterval(() => {
+        if(alarmAudio && alarmAudio.paused && !alarmAudio.ended){
+          alarmAudio.currentTime = 0;
+          alarmAudio.play().catch(e => console.warn('Alarm interval play failed', e));
+        }
+      }, 100); // Check every 100ms
+
+      alarmTimeout = setTimeout(stopAlarm, 60000); // Stop after 60 seconds
+    }
+
+    function stopAlarm() {
+      if(alarmInterval) clearInterval(alarmInterval);
+      if(alarmTimeout) clearTimeout(alarmTimeout);
+      if(alarmAudio){
+        alarmAudio.pause();
+        alarmAudio.onended = null; // Remove event listener
+        alarmAudio = null;
+      }
+      closeModalById('alarmModal');
+    }
+
+    /* ---------- Deleted Restore Modal ---------- */
+    function openDeletedRestore(){
+      const root = document.getElementById('restoreList');
+      root.innerHTML = '';
+      if(deletedTasks.length === 0){
+        root.innerHTML = '<div style="color:#93c5fd">Trash is empty</div>';
+      } else {
+        deletedTasks.slice().reverse().forEach(d => {
+          const div = document.createElement('div');
+          div.style.padding = '12px';
+          div.style.borderBottom = '1px solid rgba(255,255,255,0.03)';
+          const name = escapeHtml(d.name);
+          const cat = escapeHtml(d.category);
+          const eff = d.efficiency || 0;
+          const dur = formatTime(d.duration || 0);
+          div.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center">
+              <div><strong>${name}</strong> <span style="color:#93c5fd">[${cat}]</span><br/><small style="color:#bfdbfe">Duration: ${dur} • Efficiency: ${eff}%</small></div>
+              <div style="display:flex; flex-direction:column; gap:8px">
+                <button style="border:1px solid var(--accent); background:transparent; color:var(--accent); padding:8px 12px; border-radius:8px; cursor:pointer" onclick="confirmAction('restoreDeleted', ${d.id})">Restore</button>
+                <button style="border:1px solid var(--danger); background:transparent; color:var(--danger); padding:8px 12px; border-radius:8px; cursor:pointer" onclick="confirmAction('deleteFromTrash', ${d.id})">Delete Permanently</button>
+              </div>
+            </div>`;
+          root.appendChild(div);
+        });
+      }
+      openModal('restoreModal');
+    }
+
+    /* ---------- Analytics ---------- */
+    function showAnalytics(){
+      const list = document.getElementById('taskAnalyticsList');
+      list.innerHTML = '';
+      if(tasks.length === 0){
+        list.innerHTML = '<div style="color:#93c5fd">No tasks available</div>';
+      } else {
+        tasks.forEach(task => {
+          const div = document.createElement('div');
+          const startStr = task.startTime ? task.startTime.toLocaleString() : 'Not started';
+          const finishStr = task.finishTime ? task.finishTime.toLocaleString() : 'Not finished';
+          const pointsStr = task.points > 0 ? `Finished early, Points awarded: ${task.points}` : 'No points (not finished early)';
+          const elapsed = getElapsed(task);
+          const efficiency = Math.min(100, Math.floor((elapsed / (task.duration || 1)) * 100));
+          div.innerHTML = `
+            <strong>${escapeHtml(task.name)}</strong> (${escapeHtml(task.category)})<br>
+            Start Time: ${startStr}<br>
+            Duration: ${formatTime(task.duration)}<br>
+            Finish Time: ${finishStr}<br>
+            Efficiency: ${efficiency}%<br>
+            ${pointsStr}
+          `;
+          list.appendChild(div);
+        });
+      }
+      openModal('analyticsModal');
+    }
+
+    /* ---------- Global Tick ---------- */
+    function globalTickFn(){
+      if(!currentUser) return;
+      let changed = false;
+      tasks.forEach(t => {
+        if (t.status === 'running') {
+          changed = true;
+          const el = getElapsed(t);
+          if (el >= (t.duration || 0)) {
+            t.elapsed = t.duration || 0;
+            t.status = 'completed';
+            t.efficiency = 100;
+            t.points = 0;
+            t.finishTime = new Date();
+            t.runningSince = null;
+            startAlarm(t.name);
+          }
+        }
+      });
+      if (changed) render();
+    }
+
+    /* ---------- Sync Mechanism ---------- */
+    function syncTasks(){
+      if(!currentUser) return;
+      loadState();
+      render();
+    }
+
+    /* ---------- Event Listeners ---------- */
+    function setupEventListeners(){
+      document.getElementById('taskName').addEventListener('keydown', (e) => {
+        if(e.key === 'Enter') addTask();
+      });
+
+      document.getElementById('loginEmail').addEventListener('keydown', (e) => {
+        if(e.key === 'Enter') document.getElementById('loginPassword').focus();
+      });
+
+      document.getElementById('loginPassword').addEventListener('keydown', (e) => {
+        if(e.key === 'Enter') login();
+      });
+
+      document.getElementById('alarmSoundUpload').addEventListener('change', () => {
+        document.getElementById('alarmSoundSelect').value = ''; // Clear predefined selection
+      });
+
+      document.getElementById('alarmSoundSelect').addEventListener('change', () => {
+        document.getElementById('alarmSoundUpload').value = ''; // Clear uploaded file
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if(e.key === 'Escape'){
+          closeModalById('confirmModal');
+          closeModalById('customModal');
+          closeModalById('restoreModal');
+          closeModalById('analyticsModal');
+          closeModalById('alarmModal');
+          closeModalById('alarmSoundModal');
+          stopAlarm();
+          document.getElementById('userMenu').classList.remove('open');
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        const menu = document.getElementById('userMenu');
+        const moreBtn = document.querySelector('.more-btn');
+        if (!menu.contains(e.target) && !moreBtn.contains(e.target)) {
+          menu.classList.remove('open');
+        }
+      });
+
+      document.querySelectorAll('.modal').forEach(modal => {
+        modal.addEventListener('keydown', (e) => {
+          if(e.key === 'Tab' && modal.classList.contains('open')){
+            const focusable = modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if(e.shiftKey && document.activeElement === first){
+              e.preventDefault();
+              last.focus();
+            } else if(!e.shiftKey && document.activeElement === last){
+              e.preventDefault();
+              first.focus();
+            }
+          }
+        });
+      });
+
+      document.getElementById('taskList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if(btn && btn.onclick){
+          btn.disabled = true;
+          setTimeout(() => btn.disabled = false, 500);
+        }
+      });
+
+      window.addEventListener('storage', (e) => {
+        if(e.key === getStorageKey()){
+          syncTasks();
+        }
+      });
+    }
+
+    /* ---------- Initialization ---------- */
+    function initApp(){
+      loadState();
+      loadAlarmSound();
+      render();
+      if(globalTick) clearInterval(globalTick);
+      globalTick = setInterval(globalTickFn, 1000);
+      setInterval(updateClock, 1000);
+      updateClock();
+      setInterval(syncTasks, 5000);
+    }
+
+    function init(){
+      setupEventListeners();
+      loadAuth();
+    }
+
+    /* ---------- Global Functions ---------- */
+    window.startTask = startTask;
+    window.pauseTask = pauseTask;
+    window.resumeTask = resumeTask;
+    window.stopTask = stopTask;
+    window.completeTask = completeTask;
+    window.deleteTask = deleteTask;
+    window.clearCompleted = clearCompleted;
+    window.emptyTrash = emptyTrash;
+    window.restoreDeleted = restoreDeleted;
+    window.deleteFromTrash = deleteFromTrash;
+    window.addTask = addTask;
+    window.clearInput = clearInput;
+    window.confirmAction = confirmAction;
+    window.proceedAction = proceedAction;
+    window.closeModal = closeModal;
+    window.closeCustomModal = closeCustomModal;
+    window.closeRestoreModal = closeRestoreModal;
+    window.closeAnalyticsModal = closeAnalyticsModal;
+    window.closeAlarmSoundModal = closeAlarmSoundModal;
+    window.onTimeSelectChange = onTimeSelectChange;
+    window.confirmCustomDuration = confirmCustomDuration;
+    window.showAnalytics = showAnalytics;
+    window.openDeletedRestore = openDeletedRestore;
+    window.login = login;
+    window.logout = logout;
+    window.toggleUserMenu = toggleUserMenu;
+    window.stopAlarm = stopAlarm;
+    window.openAlarmSoundModal = openAlarmSoundModal;
+    window.previewAlarmSound = previewAlarmSound;
+    window.saveAlarmSound = saveAlarmSound;
+
+    init();
+  </script>
+</body>
+</html>
